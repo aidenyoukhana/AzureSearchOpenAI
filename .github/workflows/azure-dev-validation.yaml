@@ -1,0 +1,43 @@
+name: Validate AZD template
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "infra/**"
+      - "azure.yaml"
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "infra/**" 
+      - "azure.yaml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Install azd
+      uses: Azure/setup-azd@v1.0.0
+
+    - name: Install Nodejs
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Validate Azure Developer CLI template
+      uses: microsoft/ps-rule@v2.9.0
+      with:
+        inputType: repository
+        inputPath: infra/*.test.bicep
+        modules: 'PSRule.Rules.Azure'
