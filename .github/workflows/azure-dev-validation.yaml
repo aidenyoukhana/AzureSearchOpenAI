@@ -28,7 +28,7 @@ jobs:
         fetch-depth: 0
 
     - name: Install azd
-      uses: Azure/setup-azd@v1.0.0
+      uses: Azure/setup-azd@v2.2.0
 
     - name: Install Nodejs
       uses: actions/setup-node@v4
